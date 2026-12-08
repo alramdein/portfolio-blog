@@ -32,7 +32,7 @@ export default async function Dashboard() {
         {posts.length === 0 ? (
           <p className="muted">No posts yet. Write the first one.</p>
         ) : (
-          <table className="table">
+          <table className="table posts-table">
             <thead>
               <tr>
                 <th>Title</th>
@@ -47,19 +47,19 @@ export default async function Dashboard() {
             <tbody>
               {posts.map((p) => (
                 <tr key={p.id}>
-                  <td>
+                  <td className="cell-title">
                     <Link href={`/posts/${p.id}`} className="row-title">{p.title || "Untitled"}</Link>
                     <span className="row-slug">/{p.slug}</span>
                   </td>
-                  <td>
+                  <td className="cell-status">
                     <span className={`chip ${p.status === "published" ? "chip-accent" : ""}`}>{p.status === "published" ? "Published" : "Draft"}</span>
                     {p.has_unpublished_changes && <span className="chip chip-warn">Unpublished changes</span>}
                   </td>
-                  <td className="num">{p.views.toLocaleString("en-US")}</td>
-                  <td className="num">{p.unique_views.toLocaleString("en-US")}</td>
-                  <td className="num">{p.likes.toLocaleString("en-US")}</td>
-                  <td className="num">{p.dislikes.toLocaleString("en-US")}</td>
-                  <td className="muted">{formatDate(p.updated_at, true)}</td>
+                  <td className="num" data-label="views">{p.views.toLocaleString("en-US")}</td>
+                  <td className="num" data-label="unique">{p.unique_views.toLocaleString("en-US")}</td>
+                  <td className="num" data-label="👍">{p.likes.toLocaleString("en-US")}</td>
+                  <td className="num" data-label="👎">{p.dislikes.toLocaleString("en-US")}</td>
+                  <td className="muted cell-date">{formatDate(p.updated_at, true)}</td>
                 </tr>
               ))}
             </tbody>
