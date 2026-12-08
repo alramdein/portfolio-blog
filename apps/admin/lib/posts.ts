@@ -82,6 +82,23 @@ export async function savePost(id: number, input: PostInput): Promise<number> {
   });
 }
 
+/** Updates the working copy; snapshots a version only when the latest one is over 10 minutes old. Never touches the slug. */
+export async function autosavePost(id: number, input: Omit<PostInput, "slug">): Promise<void> {
+  await db().begin(async (sql) => {
+    await sql`
+      update posts set title = ${input.title}, excerpt = ${input.excerpt}, content = ${input.content}, updated_at = now()
+      where id = ${id}
+    `;
+    await sql`
+      insert into post_versions (post_id, title, excerpt, content)
+      select ${id}, ${input.title}, ${input.excerpt}, ${input.content}
+      where not exists (
+        select 1 from post_versions where post_id = ${id} and created_at > now() - interval '10 minutes'
+      )
+    `;
+  });
+}
+
 export async function publishPost(id: number, input: PostInput): Promise<void> {
   const versionId = await savePost(id, input);
   await db()`
