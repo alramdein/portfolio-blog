@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { renderMarkdown } from "@blog/core/markdown";
 import { slugify } from "@blog/core/format";
-import { requireAdmin } from "@/lib/auth";
+import { isAdmin, requireAdmin } from "@/lib/auth";
 import { safeEqual, verifyPassword } from "@/lib/password";
 import * as posts from "@/lib/posts";
 import { SESSION_COOKIE, SESSION_TTL_SECONDS, createSessionToken } from "@/lib/session";
@@ -57,7 +57,7 @@ export async function newPost() {
   redirect(`/posts/${id}`);
 }
 
-export type SaveResult = { ok: true; message: string; slug?: string } | { ok: false; message: string };
+export type SaveResult = { ok: true; message: string; saved?: posts.PostInput } | { ok: false; message: string };
 
 function clean(input: posts.PostInput): posts.PostInput {
   const slugSource = input.slug && !input.slug.startsWith("untitled-") ? input.slug : input.title;
@@ -69,12 +69,12 @@ function clean(input: posts.PostInput): posts.PostInput {
   };
 }
 
-async function run(fn: () => Promise<void>, message: string, slug?: string): Promise<SaveResult> {
+async function run(fn: () => Promise<void>, message: string, saved?: posts.PostInput): Promise<SaveResult> {
   await requireAdmin();
   try {
     await fn();
     revalidatePath("/", "layout");
-    return { ok: true, message, slug };
+    return { ok: true, message, saved };
   } catch (e) {
     if ((e as { code?: string }).code === "23505") return { ok: false, message: "That slug is already used by another post." };
     throw e;
@@ -83,12 +83,26 @@ async function run(fn: () => Promise<void>, message: string, slug?: string): Pro
 
 export async function saveDraft(id: number, input: posts.PostInput) {
   const data = clean(input);
-  return run(() => posts.savePost(id, data).then(() => {}), "Saved", data.slug);
+  return run(() => posts.savePost(id, data).then(() => {}), "Saved", data);
 }
 
 export async function publish(id: number, input: posts.PostInput) {
   const data = clean(input);
-  return run(() => posts.publishPost(id, data), "Published", data.slug);
+  return run(() => posts.publishPost(id, data), "Published", data);
+}
+
+export type AutosaveResult = { ok: true } | { ok: false; reason: "auth" | "error"; message: string };
+
+/** Returns instead of redirecting on an expired session, so the editor stays open and keeps the local copy. */
+export async function autosave(id: number, input: Omit<posts.PostInput, "slug">): Promise<AutosaveResult> {
+  if (!(await isAdmin())) return { ok: false, reason: "auth", message: "Logged out" };
+  try {
+    await posts.autosavePost(id, { title: input.title, excerpt: input.excerpt, content: input.content });
+    return { ok: true };
+  } catch (e) {
+    console.error("autosave failed", e);
+    return { ok: false, reason: "error", message: "Sync failed" };
+  }
 }
 
 export async function unpublish(id: number) {
