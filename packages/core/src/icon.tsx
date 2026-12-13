@@ -3,20 +3,18 @@ import { ImageResponse } from "next/og";
 
 type Variant = "blog" | "admin";
 
-const styles: Record<Variant, { backgroundImage?: string; backgroundColor: string; color: string; border?: string }> = {
-  blog: { backgroundImage: "linear-gradient(135deg, #08F8B8, #0A8F6C)", backgroundColor: "#08F8B8", color: "#0F1A16" },
-  admin: { backgroundColor: "#13111C", color: "#08F8B8", border: "#08F8B8" },
-};
+const BG = "#0F0F0E";
+const AMBER = "#F0A050";
 
-let poppinsBold: Promise<Buffer> | undefined;
+let serif: Promise<Buffer> | undefined;
 
 function loadFont() {
-  poppinsBold ??= readFile(new URL("../assets/poppins-700.woff", import.meta.url));
-  return poppinsBold;
+  serif ??= readFile(new URL("../assets/instrument-serif-400.woff", import.meta.url));
+  return serif;
 }
 
 export async function brandIcon(variant: Variant, px: number, rounded = true) {
-  const s = styles[variant];
+  const admin = variant === "admin";
   return new ImageResponse(
     (
       <div
@@ -26,20 +24,67 @@ export async function brandIcon(variant: Variant, px: number, rounded = true) {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          backgroundColor: s.backgroundColor,
-          ...(s.backgroundImage ? { backgroundImage: s.backgroundImage } : {}),
-          color: s.color,
-          borderRadius: rounded ? px * 0.22 : 0,
-          ...(s.border ? { border: `${Math.max(1, Math.round(px / 16))}px solid ${s.border}` } : {}),
-          fontSize: px * 0.46,
-          fontWeight: 700,
-          letterSpacing: -px * 0.02,
-          fontFamily: "Poppins",
+          backgroundColor: admin ? AMBER : BG,
+          color: admin ? BG : AMBER,
+          borderRadius: rounded ? "50%" : 0,
+          border: rounded ? `${Math.max(1.5, px * 0.047)}px solid ${AMBER}` : "none",
+          fontSize: px * 0.48,
+          paddingTop: px * 0.05,
+          fontFamily: "Instrument Serif",
         }}
       >
         AR
       </div>
     ),
-    { width: px, height: px, fonts: [{ name: "Poppins", data: await loadFont(), weight: 700, style: "normal" }] },
+    { width: px, height: px, fonts: [{ name: "Instrument Serif", data: await loadFont(), weight: 400, style: "normal" }] },
+  );
+}
+
+export const cardSize = { width: 1200, height: 630 };
+
+export async function brandCard(title: string, kicker: string) {
+  return new ImageResponse(
+    (
+      <div
+        style={{
+          width: "100%",
+          height: "100%",
+          display: "flex",
+          flexDirection: "column",
+          justifyContent: "space-between",
+          padding: 80,
+          backgroundColor: BG,
+          backgroundImage: "radial-gradient(ellipse 70% 60% at 50% 0%, rgba(240,160,80,0.14), transparent 70%)",
+          color: "#EDE8DF",
+          fontFamily: "Instrument Serif",
+        }}
+      >
+        <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              width: 64,
+              height: 64,
+              borderRadius: "50%",
+              border: `3px solid ${AMBER}`,
+              color: AMBER,
+              fontSize: 30,
+              paddingTop: 3,
+            }}
+          >
+            AR
+          </div>
+          <div style={{ fontSize: 32, color: "#A8A398" }}>{kicker}</div>
+        </div>
+        <div style={{ fontSize: title.length > 60 ? 68 : 84, lineHeight: 1.05, letterSpacing: -1, maxWidth: 1000 }}>{title}</div>
+        <div style={{ display: "flex", justifyContent: "space-between", fontSize: 30, color: "#A8A398" }}>
+          <span>Alif Ramdani</span>
+          <span style={{ color: AMBER }}>blog.aliframdani.com</span>
+        </div>
+      </div>
+    ),
+    { ...cardSize, fonts: [{ name: "Instrument Serif", data: await loadFont(), weight: 400, style: "normal" }] },
   );
 }

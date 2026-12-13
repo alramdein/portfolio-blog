@@ -11,11 +11,14 @@ export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: { default: "Alif Ramdani — Blog", template: "%s — Alif Ramdani" },
   description: "Stories from building things, and my thoughts along the way.",
+  alternates: { canonical: "/", types: { "application/rss+xml": "/rss.xml" } },
+  openGraph: { type: "website", siteName: "Alif Ramdani — Blog", url: "/" },
+  twitter: { card: "summary_large_image" },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" data-theme="light" suppressHydrationWarning>
+    <html lang="en" data-theme="dark" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
@@ -30,6 +33,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               </span>
             </Link>
             <nav className="nav">
+              <a href="https://aliframdani.com" className="nav-link">
+                About me
+              </a>
               <ThemeToggle />
             </nav>
           </div>
