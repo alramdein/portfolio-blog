@@ -21,7 +21,17 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
     title: post.title,
     description: post.excerpt || undefined,
     alternates: { canonical: `/${post.slug}` },
-    openGraph: { type: "article", title: post.title, description: post.excerpt || undefined, publishedTime: new Date(post.published_at).toISOString() },
+    openGraph: {
+      type: "article",
+      url: `/${post.slug}`,
+      siteName: "Alif Ramdani — Blog",
+      title: post.title,
+      description: post.excerpt || undefined,
+      publishedTime: new Date(post.published_at).toISOString(),
+      modifiedTime: new Date(post.last_published_at).toISOString(),
+      authors: ["Alif Ramdani"],
+    },
+    twitter: { card: "summary_large_image", title: post.title, description: post.excerpt || undefined },
   };
 }
 
@@ -38,8 +48,22 @@ export default async function PostPage({ params }: Params) {
   ]);
   const updated = new Date(post.last_published_at).getTime() - new Date(post.published_at).getTime() > UPDATE_THRESHOLD_MS;
 
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    headline: post.title,
+    description: post.excerpt || undefined,
+    url: `${siteUrl}/${post.slug}`,
+    image: `${siteUrl}/${post.slug}/opengraph-image`,
+    datePublished: new Date(post.published_at).toISOString(),
+    dateModified: new Date(post.last_published_at).toISOString(),
+    author: { "@type": "Person", name: "Alif Ramdani", url: "https://aliframdani.com" },
+  };
+
   return (
     <article className="post">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <header className="post-header">
         <PostMeta
           published={formatDate(post.published_at)}

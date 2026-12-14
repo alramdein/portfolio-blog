@@ -1,51 +1,50 @@
-@import "@fontsource/poppins/500.css";
-@import "@fontsource/poppins/600.css";
-@import "@fontsource/poppins/700.css";
+@import "@fontsource-variable/inter/index.css";
+@import "@fontsource/instrument-serif/400.css";
 @import "@fontsource-variable/source-serif-4/index.css";
 @import "@fontsource-variable/jetbrains-mono/index.css";
 
 :root,
 :root[data-theme="light"] {
-  --bg: #f7f7f5;
-  --bg-elevated: #ffffff;
-  --bg-sunken: #efefec;
-  --text: #13111c;
-  --text-muted: #5b5868;
-  --text-faint: #8a8794;
-  --border: rgba(19, 17, 28, 0.09);
-  --border-strong: rgba(19, 17, 28, 0.16);
-  --accent: #0a8f6c;
-  --accent-soft: rgba(8, 248, 184, 0.16);
-  --mint: #08f8b8;
-  --btn-bg: #13111c;
-  --btn-text: #faf9f6;
-  --btn-ghost-bg: #faf9f6;
-  --code-bg: #ffffff;
-  --shadow: 0 1px 2px rgba(19, 17, 28, 0.04), 0 8px 24px rgba(19, 17, 28, 0.05);
+  --bg: #f6f2ea;
+  --bg-elevated: #fffdf8;
+  --bg-sunken: #ede8dd;
+  --text: #1a1814;
+  --text-muted: #5f5a50;
+  --text-faint: #76705f;
+  --border: rgba(26, 24, 20, 0.1);
+  --border-strong: rgba(26, 24, 20, 0.18);
+  --accent: #a85a14;
+  --accent-soft: rgba(240, 160, 80, 0.2);
+  --btn-bg: #1a1814;
+  --btn-text: #f6f2ea;
+  --btn-ghost-bg: #fffdf8;
+  --code-bg: #fffdf8;
+  --shadow: 0 1px 2px rgba(26, 24, 20, 0.04), 0 8px 24px rgba(26, 24, 20, 0.05);
   color-scheme: light;
 }
 
 :root[data-theme="dark"] {
-  --bg: #282828;
-  --bg-elevated: #2e2e2e;
-  --bg-sunken: #212121;
-  --text: #f5f7f6;
-  --text-muted: #b4b8b6;
-  --text-faint: #939593;
-  --border: rgba(255, 255, 255, 0.09);
-  --border-strong: rgba(255, 255, 255, 0.16);
-  --accent: #08f8b8;
-  --accent-soft: rgba(8, 248, 184, 0.1);
-  --btn-bg: #08f8b8;
-  --btn-text: #0f1a16;
-  --btn-ghost-bg: rgba(255, 255, 255, 0.04);
-  --code-bg: #212121;
+  --bg: #0f0f0e;
+  --bg-elevated: #181816;
+  --bg-sunken: #0a0a09;
+  --text: #ede8df;
+  --text-muted: #a8a398;
+  --text-faint: #878177;
+  --border: rgba(237, 232, 223, 0.1);
+  --border-strong: rgba(237, 232, 223, 0.18);
+  --accent: #f0a050;
+  --accent-soft: rgba(240, 160, 80, 0.12);
+  --btn-bg: #f0a050;
+  --btn-text: #0f0f0e;
+  --btn-ghost-bg: rgba(237, 232, 223, 0.04);
+  --code-bg: #0a0a09;
   --shadow: none;
   color-scheme: dark;
 }
 
 :root {
-  --font-ui: "Poppins", system-ui, sans-serif;
+  --font-ui: "Inter Variable", system-ui, sans-serif;
+  --font-display: "Instrument Serif", Georgia, serif;
   --font-read: "Source Serif 4 Variable", Georgia, serif;
   --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
   --radius: 12px;
@@ -121,11 +120,12 @@ a {
   place-items: center;
   width: 34px;
   height: 34px;
-  border-radius: 9px;
-  background: linear-gradient(135deg, #08f8b8, #0a8f6c);
-  color: #0f1a16;
-  font-weight: 700;
-  font-size: 13px;
+  border-radius: 50%;
+  border: 1.5px solid var(--accent);
+  color: var(--accent);
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 16px;
 }
 
 .brand-name {

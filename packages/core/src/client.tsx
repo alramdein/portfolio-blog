@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 
-export const themeInitScript = `try{var t=localStorage.getItem("theme");document.documentElement.dataset.theme=t==="dark"?"dark":"light"}catch(e){document.documentElement.dataset.theme="light"}`;
+export const themeInitScript = `try{var t=localStorage.getItem("theme");document.documentElement.dataset.theme=t==="light"?"light":"dark"}catch(e){document.documentElement.dataset.theme="dark"}`;
 
 function currentTheme(): "light" | "dark" {
   return document.documentElement.dataset.theme === "dark" ? "dark" : "light";
@@ -43,7 +43,7 @@ async function renderMermaid(root: HTMLElement) {
     startOnLoad: false,
     securityLevel: "strict",
     theme: dark ? "dark" : "neutral",
-    fontFamily: "Poppins, system-ui, sans-serif",
+    fontFamily: "Inter Variable, system-ui, sans-serif",
   });
   for (const block of blocks) {
     try {
